@@ -65,6 +65,11 @@ Ensure supporting services are running locally or reachable via their configured
 - Qdrant for vector search and retrieval
 - Azure OpenAI (chat + embeddings deployments)
 
+### API surface
+
+- `POST /chat` — run the full workflow and return the final assistant reply with accumulated plan/context.
+- `POST /chat/stream` — server-sent events stream delivering plan, context, and assistant deltas for friendly UX.
+
 ## Next steps
 
 - Seed Qdrant with domain documents and embeddings

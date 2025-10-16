@@ -6,7 +6,7 @@ from app.core.config import get_settings
 
 
 @lru_cache
-def get_chat_llm() -> AzureChatOpenAI:
+def get_chat_llm(is_stream = False) -> AzureChatOpenAI:
     """Return a configured Azure OpenAI chat model."""
     settings = get_settings()
     return AzureChatOpenAI(
@@ -16,6 +16,7 @@ def get_chat_llm() -> AzureChatOpenAI:
         api_version=settings.azure_openai_api_version,
         temperature=1,
         max_tokens=4096,
+        streaming=is_stream,
     )
 
 
