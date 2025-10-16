@@ -1,2 +1,3 @@
-def hello() -> str:
-    return "Hello from my-app!"
+from .main import app
+
+__all__ = ["app"]

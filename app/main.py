@@ -1,35 +1,33 @@
-from fastapi import Depends, FastAPI
+from __future__ import annotations
 
-from .dependencies import get_query_token, get_token_header
-from app.internal import admin
-from app.routers import items
-from app.routers import users
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from app.api import api_router
+from app.core.config import get_settings
+from app.infrastructure.qdrant import ensure_collection
+from app.infrastructure.redis import close_redis_client
 
 
-app = FastAPI(title="E-commerce API", version="1.0.0")
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    ensure_collection()
+    yield
+    await close_redis_client()
 
-# Users router without token protection (public)
-app.include_router(users.router)
 
-# Items router with mixed protection (some routes protected, some public)
-app.include_router(items.router)
-app.include_router(
-    admin.router,
-    prefix="/admin",
-    tags=["admin"],
-    dependencies=[Depends(get_token_header)],
-    responses={418: {"description": "I'm a teapot"}},
+settings = get_settings()
+
+app = FastAPI(
+    title="AI Assistant Orchestrator",
+    version="0.1.0",
+    lifespan=lifespan,
 )
 
+app.include_router(api_router)
 
-# Root endpoint without token protection (public)
-@app.get("/")
-async def root():
-    return {"message": "Hello Bigger Applications!"}
 
-# Protected endpoint with token at individual route level
-@app.get("/protected", dependencies=[Depends(get_query_token)])
-async def protected_route():
-    return {"message": "This is a protected route"}
-
-openapi = app.openapi()
+@app.get("/health", tags=["system"])
+async def healthcheck():
+    return {"status": "ok", "environment": settings.env}
