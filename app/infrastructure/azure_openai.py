@@ -14,8 +14,8 @@ def get_chat_llm() -> AzureChatOpenAI:
         azure_endpoint=settings.azure_openai_endpoint,
         azure_deployment=settings.azure_openai_chat_deployment,
         api_version=settings.azure_openai_api_version,
-        temperature=0.2,
-        max_output_tokens=1024,
+        temperature=1,
+        max_tokens=4096,
     )
 
 
